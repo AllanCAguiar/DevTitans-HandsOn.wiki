@@ -3,7 +3,7 @@ Welcome to the DevTitans-HandsOn wiki!
 ## Equipe
 - Allan Carvalho de Aguiar - **AllanCAguiar**
   - Engenheiro de Animação e Gráficos
-- Elian da Rocha Pinheiro - 
+- Elian da Rocha Pinheiro - **ElianPinheiro12**
   - Arquiteto de Framework
 - Icaro Farias da Gama - **icarogama**
   - Engenheiro de Integração e Hardware
