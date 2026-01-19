@@ -10,24 +10,30 @@ O MediaSessionManager fornece uma abordagem de alto nível para identificação 
 de reprodução de mídia. Aplicações multimídia modernas publicam uma MediaSession,
 permitindo ao sistema consultar o estado de reprodução por meio do objeto PlaybackState,
 cujos estados incluem Playing, Paused e Buffering.
-Localização no AOSP:
-    - frameworks/base/media/java/android/media/session/MediaSessionManager.java
-Vantagens:
-    - Disponibiliza metadados ricos sobre a mídia.
-    - Alguns aplicativos informam explicitamente se o conteúdo reproduzido é áudio ou
-vídeo.
-Limitações:
-    - Aplicações mal implementadas ou players de vídeo baseados em navegadores antigos
-podem não registrar corretamente a MediaSession.
+
+    **Localização no AOSP:**  `frameworks/base/media/java/android/media/session/MediaSessionManager.java`
+
+    **Vantagens:**
+
+        - Disponibiliza metadados ricos sobre a mídia.
+        - Alguns aplicativos informam explicitamente se o conteúdo reproduzido é áudio ou vídeo.
+
+    Limitações:
+
+        - Aplicações mal implementadas ou players de vídeo baseados em navegadores antigos podem não registrar corretamente a MediaSession.
 
 
 - **AudioManager:** Abordagem de Baixo Nível
 O AudioManager fornece uma abordagem mais direta, baseada na verificação do estado
 global do áudio no sistema, por meio de métodos como isMusicActive() ou pelo monitoramento do foco de áudio.
-    - **Vantagens:** Alta confiabilidade na detecção de que algum conteúdo de áudio está sendo reproduzido.
-    - **Limitação Crítica (Problema do Podcast)**: O sistema Android não diferencia
-nativamente o áudio proveniente de aplicações de música (e.g., Spotify) daquele oriundo
-de vídeos (e.g., YouTube). 
+
+    **Vantagens:** 
+ 
+        - Alta confiabilidade na detecção de que algum conteúdo de áudio está sendo reproduzido.
+
+    **Limitação Crítica (Problema do Podcast)**: 
+
+        - O sistema Android não diferencia nativamente o áudio proveniente de aplicações de música (e.g., Spotify) daquele oriundo de vídeos (e.g., YouTube). 
 
   Dessa forma, basear a decisão de rotação exclusivamente nesse
 sinal pode resultar em comportamentos indesejados, como a rotação da tela quando o
