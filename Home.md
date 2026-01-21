@@ -16,3 +16,5 @@ Welcome to the DevTitans-HandsOn wiki!
 - [[Mapeamento - Animação de Carregamento | Mapeamento - Animação de Carregamento]]
 - [[Mapeamento - Rotação Contextual | Mapeamento - Rotação Contextual]]
 - [[Implementação | Implementação]]
+- [[Fluxo de Decisão de Rotação | Fluxo de Decisão de Rotação]]
+- [[Análise dos Sinais | Análise dos Sinais]]
