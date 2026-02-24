@@ -88,4 +88,3 @@ flowchart TD
     L -- "No" --> M["Arm controller"]
     L -- "Yes" --> N["Apply desired rotation"]
     M --> N
-  N --> Z
