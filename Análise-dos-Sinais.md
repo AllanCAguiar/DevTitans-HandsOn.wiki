@@ -1,75 +1,68 @@
 # Análise dos Sinais para detectar vídeo
 
-## Fonte principal
+## Problema
+Nem todo áudio `USAGE_MEDIA` significa vídeo.
+Exemplos:
+- player de música (Eleven)
+- sons do app / preview
+- áudio sem vídeo (YouTube Music, etc.)
 
-A detecção de vídeo é baseada em:
-
-AudioManager.AudioPlaybackCallback
-AudioPlaybackConfiguration
-
----
-
-## Filtro Base
-
-Para considerar um playback relevante:
-
-- isActive() == true
-- AudioAttributes.USAGE_MEDIA
+A meta é marcar como “vídeo” apenas quando houver sinais fortes de conteúdo audiovisual.
 
 ---
 
-## Sinais Fortes de Vídeo
+## Fontes de sinal
+### 1) AudioPlaybackConfiguration (APC)
+O controller observa o callback:
 
-Um playback é considerado vídeo quando:
+- `AudioManager.registerAudioPlaybackCallback(...)`
+- `onPlaybackConfigChanged(List<AudioPlaybackConfiguration> configs)`
 
-- CONTENT_TYPE_MOVIE
-  OU
-- FLAG_HW_AV_SYNC está presente
-
-Implementação simplificada:
-
-```java
-if (aa.getUsage() != AudioAttributes.USAGE_MEDIA) continue;
-
-boolean isMovie = aa.getContentType() == AudioAttributes.CONTENT_TYPE_MOVIE;
-boolean hasAvSync = (aa.getFlags() & AudioAttributes.FLAG_HW_AV_SYNC) != 0;
-
-if (!isMovie && !hasAvSync) continue;
-```
-## Por que não usar CONTENT_TYPE_UNKNOWN?
-
-Alguns apps usam:
-
-- USAGE_MEDIA
-
-- CONTENT_TYPE_UNKNOWN
-
-Tratar UNKNOWN como vídeo causa:
-
-- Rotação permanente na galeria após fechar vídeo
-
-- Navegadores rotacionando sem vídeo ativo
-
-Por isso UNKNOWN isoladamente é ignorado.
+Para cada `AudioPlaybackConfiguration` ativa:
+- `c.isActive()`
+- `c.getClientUid()`
+- `aa.getUsage()`
+- `aa.getContentType()`
+- `aa.getFlags()` (ex.: `FLAG_HW_AV_SYNC`)
 
 ---
 
-## Grace Time
+## Heurística adotada
+Requisitos mínimos:
+1. `c.isActive() == true`
+2. `uid > 0`
+3. `AudioAttributes.getUsage() == USAGE_MEDIA`
 
-Para evitar flicker durante pausas rápidas:
+Sinais fortes de vídeo (qualquer um):
+- `contentType == CONTENT_TYPE_MOVIE`
+- `flags` contém `FLAG_HW_AV_SYNC`
 
-- mLastMovieSeenUptime[uid] é atualizado
+Regras:
+- Não marcar como vídeo se for **usage != MEDIA**
+- Não tratar `CONTENT_TYPE_UNKNOWN` como vídeo se **não houver** `FLAG_HW_AV_SYNC`
 
-- isMoviePlaybackActiveOrRecent(uid) valida dentro de VIDEO_GRACE_MS
+Quando marcado como vídeo:
+- registra timestamp por UID:
+  - `mLastMovieSeenUptime.put(uid, now)`
 
-O grace time é aplicado apenas quando:
+---
 
-- O mesmo UID continua ativo
+## Grace time (vídeo recente)
+A detecção de áudio pode “sumir” por instantes (troca de player, pausa breve, buffer, transição de fullscreen).
+Para evitar que a rotação desligue instantaneamente:
+- mantemos um grace time por UID
+- `isMoviePlaybackActiveOrRecent(uid)` retorna verdadeiro se:
+  - `now - lastSeen <= VIDEO_GRACE_MS`
 
-- Ainda existem sinais fortes recentes
+---
 
-Não é aplicado quando:
+## Logs úteis
+Logs por config ativa ajudam a entender falsos positivos:
+- uid
+- playerType
+- usage/content/flags
+- piid (playerInterfaceId)
 
-- O vídeo é fechado
-
-- Não há mais sinal de MOVIE ou AV_SYNC
+Isso permite:
+- comparar players de música vs vídeo
+- detectar quando um app reporta contentType=UNKNOWN mas com AV_SYNC
