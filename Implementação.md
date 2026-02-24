@@ -1,9 +1,4 @@
 
----
-
-## 4) `Implementação.md`
-
-```md
 # Implementação
 
 ## Arquivo principal
