@@ -64,31 +64,28 @@ O controller só age quando:
 ---
 
 ## Fluxograma (Mermaid)
-> Cole isso em uma ferramenta que renderize Mermaid (GitHub Wiki nem sempre renderiza, depende do setup).
 
 ```mermaid
 flowchart TD
-  A[start()] --> B[TaskStack listener + Audio callback + Orientation listener + Poll]
-  B --> C[Atualiza Top UID/Task]
-  B --> D[AudioPlaybackCallback: marca UID como videoSeen]
-  B --> E[OrientationChanged: degrees->rotation]
+    A["start()"] --> B["Register listeners"]
+    B --> C["TaskStackChangeListener"]
+    B --> D["AudioPlaybackCallback"]
+    B --> E["OrientationEventListener"]
+    B --> F["Playback Poll"]
 
-  C --> F[evaluateState()]
-  D --> F
-  E --> F
+    C --> G["evaluateState()"]
+    D --> G
+    E --> G
+    F --> G
 
-  F --> G{Rotation locked?}
-  G -- no --> H{Armed?}
-  H -- yes --> I[restoreAndDisarm()]
-  H -- no --> Z[return]
-
-  G -- yes --> J{Top UID/Task valid?}
-  J -- no --> H
-
-  J -- yes --> K{videoForTop?}
-  K -- no --> H
-  K -- yes --> L{Armed?}
-  L -- no --> M[ARM: save restoreRotation]
-  L -- yes --> N[applyDesiredRotationIfNeeded()]
-  M --> N
+    G --> H{"Rotation locked?"}
+    H -- "No" --> I["restoreAndDisarm()"]
+    H -- "Yes" --> J{"Top valid?"}
+    J -- "No" --> I
+    J -- "Yes" --> K{"Video active/recent?"}
+    K -- "No" --> I
+    K -- "Yes" --> L{"Armed?"}
+    L -- "No" --> M["Arm controller"]
+    L -- "Yes" --> N["Apply desired rotation"]
+    M --> N
   N --> Z
