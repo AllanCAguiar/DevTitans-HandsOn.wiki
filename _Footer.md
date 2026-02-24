@@ -1,1 +1,0 @@
-Rotação Contextual
